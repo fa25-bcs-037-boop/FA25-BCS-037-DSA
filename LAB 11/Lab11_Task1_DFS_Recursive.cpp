@@ -1,0 +1,90 @@
+// ============================================================
+// Lab 10 - Task 1
+// Depth First Search (DFS) - Recursive method
+// Graph is stored as an adjacency list (undirected).
+// ============================================================
+
+#include <iostream>
+#include <vector>
+using namespace std;
+
+class Graph {
+private:
+    int V;                          // number of vertices
+    vector<vector<int> > adj;       // adjacency list
+
+    // Recursive DFS from vertex v
+    void dfsRecursive(int v, vector<bool> &visited) const {
+        visited[v] = true;
+        cout << v << " ";
+        for (size_t i = 0; i < adj[v].size(); i++) {
+            int next = adj[v][i];
+            if (!visited[next])
+                dfsRecursive(next, visited);   // recursive call
+        }
+    }
+
+public:
+    Graph(int vertices) : V(vertices), adj(vertices) {}
+
+    void addEdge(int u, int v) {
+        adj[u].push_back(v);
+        adj[v].push_back(u);        // undirected graph
+    }
+
+    // Visits every vertex, so disconnected graphs are also covered
+    void DFS(int start) const {
+        vector<bool> visited(V, false);
+        cout << "DFS traversal (recursive): ";
+        dfsRecursive(start, visited);
+        for (int i = 0; i < V; i++)           // remaining components
+            if (!visited[i])
+                dfsRecursive(i, visited);
+        cout << endl;
+    }
+
+    void display() const {
+        cout << "Adjacency list:\n";
+        for (int i = 0; i < V; i++) {
+            cout << i << " -> ";
+            for (size_t j = 0; j < adj[i].size(); j++)
+                cout << adj[i][j] << " ";
+            cout << endl;
+        }
+    }
+};
+
+int main() {
+    int V, E;
+    cout << "Enter number of vertices: ";
+    cin >> V;
+    cout << "Enter number of edges: ";
+    cin >> E;
+
+    Graph g(V);
+    cout << "Enter each edge as two vertices (0 to " << V - 1 << "):\n";
+    for (int i = 0; i < E; i++) {
+        int u, v;
+        cin >> u >> v;
+        if (u < 0 || v < 0 || u >= V || v >= V) {
+            cout << "Invalid edge, try again.\n";
+            i--;
+            continue;
+        }
+        g.addEdge(u, v);
+    }
+
+    int start;
+    cout << "Enter starting vertex: ";
+    cin >> start;
+    if (start < 0 || start >= V) {
+        cout << "Invalid starting vertex.\n";
+        return 1;
+    }
+
+    cout << endl;
+    g.display();
+    cout << endl;
+    g.DFS(start);
+    return 0;
+}
